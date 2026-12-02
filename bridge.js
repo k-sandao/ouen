@@ -1,7 +1,11 @@
 /* 外部画面から本人限定のGASへ接続。認証情報・シートデータは公開リポジトリに含めない。 */
 (function(){
  const methods=new Set(['getInitial','getCombos','calculate','getSnapshot','registrationOptions','listCards','getCard','getCardDetail','previewCard','registerCard','previewEdit','saveEdit','registerCombo']);
- const key='ouen-v17-api-url';let url='';try{url=localStorage.getItem(key)||'';}catch(_){}
+ const key = 'ouen-v17-api-url';
+
+ const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyJ-T55tykiirLNYT4vNRQOcnteNqssRiMpgkzZFEWDILn4T1mD3My-w9KyFi87WwxtVg/exec';
+
+ let url = DEFAULT_GAS_URL;
  let frame=null,nonce='',peer=null,peerOrigin='',ready=null,sequence=0;const pending=new Map();
  function valid(v){const u=new URL(v);if(u.origin!=='https://script.google.com'||!/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)||u.search||u.hash)throw Error('GASの /exec URL を入力してください');return u.href;}
  function close(){frame?.remove();frame=null;peer=null;peerOrigin='';ready=null;nonce='';for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('接続先が変更されました'));}pending.clear();}
